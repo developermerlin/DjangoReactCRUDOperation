@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams,useNavigate } from 'react-router-dom'
 import axios from 'axios'
 
 function ProductDetail() {
@@ -11,10 +11,11 @@ function ProductDetail() {
 
   const [product, setProduct] = useState("")
   const {id} = useParams()
+  const navigate = useNavigate();
 
 
   const getSingleProduct = async () =>{
-    const {data} = await axios.get(`http://localhost:8000/api/v1/products/${id}`)
+    const {data} = await axios.get(`http://localhost:8000/api/v1/products/${id}/`)
     console.log(data)
     setProduct(data)
   }
@@ -29,6 +30,16 @@ function ProductDetail() {
     getSingleProduct()
   },[])
 
+
+  /**
+   * DELETING A PRODUCT FROM THE DATABASE
+   */
+
+  const deleteProduct = async (id) =>{
+    await axios.delete(`http://localhost:8000/api/v1/products/${id}/`)
+    navigate("/");
+  }
+
   return (
     <>
      <div>ProductDetail</div>
@@ -40,8 +51,10 @@ function ProductDetail() {
           <p className="card-text">{product.description}</p>
           <p className="card-text">{product.category}</p>
           <Link to={`/${product.id}/update`} className="btn btn-primary m-2">update</Link>
-         <Link  className="btn btn-danger m-2">Delete</Link>
-        </div>
+        <button onClick={() => deleteProduct(product.id)} className="btn btn-danger m-2">
+        Delete
+        </button>        
+</div>
       </div>
     </>
    

@@ -5,54 +5,56 @@ import axios from 'axios'
 function UpdateProduct() {
 
     const navigate = useNavigate();
-    const {id} = useParams()
+    const {id} = useParams();
 
-    let formField = new FormData()
+  const [image, setImage] = useState(null)
+  const [name, setName] = useState("")
+  const [price, setPrice] = useState("")
+  const [description, setDescription] = useState("")
+  const [category, setCategory] = useState("")
 
-    const [image, setImage] = useState(null)
-        const [name, setName] = useState("")
-        const [price, setPrice] = useState("")
-        const [description, setDescription] = useState("")
-        const [category, setCategory] = useState("")
-
-    // loading all the products from the backend
+  // load product once
+  useEffect(() => {
     const loadProducts = async () => {
-        const {data} = await axios.get(`http://localhost:8000/api/v1/products/${id}/`)
-        console.log(data)
-        setImage(data.image)
-        setName(data.name)
-        setPrice(data.price)
-        setDescription(data.description)
-        setCategory(data.category)
+      try {
+        const {data} = await axios.get(`http://localhost:8000/api/v1/products/${id}/`);
+        console.log(data);
+        setName(data.name);
+        setPrice(data.price);
+        setDescription(data.description);
+        setCategory(data.category);
+        setImage(data.image); // for preview
+      } catch (err) {
+        console.error("Failed to load:", err.response?.data || err.message);
+      }
+    };
+    loadProducts();
+  }, [id]);
+
+  const UpdateProductInfo = async () => {
+    let formField = new FormData();
+    formField.append('name', name);
+    formField.append('price', Number(price));
+    formField.append('description', description);
+    formField.append('category', category);
+
+    // only append if a new file is uploaded
+    if (image instanceof File) {
+      formField.append('image', image);
     }
 
-    
-    useEffect(() =>{
-        loadProducts()
-    },[])
-
-    // updating the product
-    const UpdateProductInfo = async () =>{
-        let formField = new FormData()
-        formField.append('name', name)
-        formField.append('price', Number(price))
-        formField.append('description', description)
-        formField.append('category', category)
-         if(image !== null){
-        formField.append('image',image)
-        }
-
-        await axios({
-        method: 'PUT',
-        url: `http://localhost:8000/api/v1/products/${id}`,
-        data: formField,
-        headers: { "Content-Type": "multipart/form-data" } 
-        }).then((response) =>{
-            console.log(response.data)
-            navigate("/");
-        })
+    try {
+      const response = await axios.patch(
+        `http://localhost:8000/api/v1/products/${id}/`,
+        formField,
+        { headers: { "Content-Type": "multipart/form-data" } }
+      );
+      console.log("Updated:", response.data);
+      navigate("/");
+    } catch (err) {
+      console.error("Update failed:", err.response?.data || err.message);
     }
-
+  };
 
   return (
     <>
